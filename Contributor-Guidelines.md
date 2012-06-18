@@ -1,18 +1,16 @@
-_Have something you'd like to contribute to the framework?  We welcome pull requests, but ask that you carefully read this document first to understand how best to submit them; what kind of changes are likely to be accepted; and what to expect from the Spring team when evaluating your submission._
+Did you create a Spring Integration adapter that you would like to contribute? Or do you have improvements you would like to contribute to existing Spring Integration Adapters?
 
-_Please refer back to this document as a checklist before issuing any pull request; this will save time for everyone!_
+We very highly welcome your pull requests, but we ask that you carefully read this document first to understand how best to submit them.
 
 ## Understand the basics
 
 Not sure what a pull request is, or how to submit one?  Take a look at GitHub's excellent [help documentation](http://help.github.com/send-pull-requests) first.
 
-
 ## Search JIRA first; create an issue if necessary
 
-Is there already an issue that addresses your concern?  Do a bit of searching in our [JIRA issue tracker](https://jira.springsource.org/browse/SPR) to see if you can find something similar.  If not, please create a new issue before submitting a pull request unless the change is truly trivial, e.g. typo fixes, removing compiler warnings, etc.
+Is there already an issue that addresses your concern?  Do a bit of searching in our [JIRA issue tracker](https://jira.springsource.org/browse/INTEXT) to see if you can find something similar.  If not, please create a new issue before submitting a pull request unless the change is truly trivial, e.g. typo fixes, removing compiler warnings, etc.
 
 If you're considering any significant change, we recommend proposing and discussing it with the development team in JIRA before putting together a pull request.  This could save you a lot of time!
-
 
 ## Sign the Contributor License Agreement
 
@@ -26,18 +24,15 @@ When you've completed the web form, simply add the following in a comment on you
 
 You do not need to include your token/id.  Please add the statement above to all future pull requests as well, simply so the Spring Framework team knows immediately that this process is complete.
 
-
 ## Create your branch from `master`
 
 At any given time, Spring Framework's `master` branch represents the version currently under development.  For example, if 3.1.1 was the latest Spring Framework release, `master` represents 3.2.0 development, and the `3.1.x` branch represents 3.1.2 development.
 
 Create your topic branch to be submitted as a pull request from `master`.  The Spring team will consider your pull request for backporting to maintenance versions (e.g. 3.1.2) on a case-by-case basis; you don't need to worry about submitting anything for backporting.
 
-
 ## Use short branch names
 
 Branches used when submitting pull requests should preferably be named according to JIRA issues, e.g. 'SPR-1234'.  Otherwise, use succinct, lower-case, dash (-) delimited names, such as 'fix-warnings', 'fix-typo', etc.  In [fork-and-edit](https://github.com/blog/844-forking-with-the-edit-button) cases, the GitHub default 'patch-1' is fine as well.  This is important, because branch names show up in the merge commits that result from accepting pull requests, and should be as expressive and concise as possible.
-
 
 ## Mind the whitespace
 
@@ -51,7 +46,6 @@ Please carefully follow the whitespace and formatting conventions already presen
 1. Preserve existing formatting; i.e. do not reformat code for its own sake
 1. Search the codebase using `git grep` and other tools to discover common naming conventions, etc.
 1. Latin-1 (ISO-559-1) encoding for Java sources; use `native2ascii` to convert if necessary
-
 
 ## Add Apache license header to all new classes
 
@@ -129,11 +123,9 @@ public class Spr8954Tests {
 }
 ```
 
-
 ## Squash commits
 
 Use `git rebase --interactive`, `git add --patch` and other tools to "squash" multiple commits into atomic changes.  In addition to the man pages for git, there are many resources online to help you understand how these tools work.  Here is one: http://book.git-scm.com/4_interactive_rebasing.html.
-
 
 ## Use real name in git commits
 
@@ -157,7 +149,6 @@ or locally for the spring-framework repository only by omitting the '--global' f
     cd spring-framework
     git config user.name "First Last"
     git config user.email user@mail.com
-
 
 ## Format commit messages
 
@@ -183,7 +174,6 @@ Most importantly, please format your commit messages in the following way (adapt
 
     Issue: SPR-1234
 
-
 1. Use imperative statements in the subject line, e.g. "Fix broken Javadoc link"
 1. Begin the subject line sentence with a capitalized verb, e.g. "Add, Prune, Fix, Introduce, Avoid, etc"
 1. Do not end the subject line with a period
@@ -206,7 +196,6 @@ See https://github.com/SpringSource/spring-framework#building_from_source for in
 
 ## Submit your pull request
 
-
 Subject line:
 
 Follow the same conventions for pull request subject lines as mentioned above for commit message subject lines.
@@ -220,14 +209,12 @@ In the body:
 
 Note that for pull requests containing a single commit, GitHub will default the subject line and body of the pull request to match the subject line and body of the commit message.  This is fine, but please also include the items above in the body of the request.
 
-
 ## Mention your pull request on the associated JIRA issue
 
 Add a comment to the associated JIRA issue(s) linking to your new pull request.
 
-
 ## Expect discussion and rework
 
-The Spring team takes a very conservative approach to accepting contributions to the framework.  This is to keep code quality and stability as high as possible, and to keep complexity at a minimum.  Your changes, if accepted, may be heavily modified prior to merging.  You will retain "Author:" attribution for your Git commits granted that the bulk of your changes remain intact.  You may be asked to rework the submission for style (as explained above) and/or substance. Again, we strongly recommend discussing any serious submissions with the Spring Framework team _prior_ to engaging in serious development work.
+The Spring Integration team takes a very conservative approach to accepting contributions to the framework.  This is to keep code quality and stability as high as possible, and to keep complexity at a minimum.  Your changes, if accepted, may be heavily modified prior to merging.  You will retain "Author:" attribution for your Git commits granted that the bulk of your changes remain intact.  You may be asked to rework the submission for style (as explained above) and/or substance. Again, we strongly recommend discussing any serious submissions with the Spring Framework team _prior_ to engaging in serious development work.
 
 Note that you can always force push (`git push -f`) reworked / rebased commits against the branch used to submit your pull request.  i.e. you do not need to issue a new pull request when asked to make changes.
