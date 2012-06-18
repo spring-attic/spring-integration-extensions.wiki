@@ -1,4 +1,4 @@
-Did you create a custom adapter for [Spring Integration](http://www.springsource.org/integration/) that you would like to contribute? Or do you have improvements you would like to contribute to existing Spring Integration Adapters?
+Did you create a custom adapter for [Spring Integration](http://www.springsource.org/spring-integration/) that you would like to contribute? Or do you have improvements you would like to contribute to existing Spring Integration Adapters?
 
 We very highly welcome your pull requests, but we ask that you carefully read this document first to understand how best to submit them.
 
