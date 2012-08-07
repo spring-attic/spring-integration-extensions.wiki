@@ -1,6 +1,7 @@
 Welcome to the spring-integration-extensions wiki!
 
 [[Contributor-Guidelines]]
+[[How-to-Create-New-Components]]
 
 ## Externally Hosted Adapter
 
