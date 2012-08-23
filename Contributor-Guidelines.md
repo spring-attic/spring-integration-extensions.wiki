@@ -18,6 +18,8 @@ If you have not previously done so, please fill out and submit the [SpringSource
 
 Note that emailing/postal mailing a signed copy is _not_ necessary.  Submission of the web form is all that is required.
 
+For **Project**, please select **Spring Integration**. The **Project Lead** is **Mark Fisher**.
+
 When you've completed the web form, simply add the following in a comment on your pull request:
 
     I have signed and agree to the terms of the SpringSource Individual Contributor License Agreement.
