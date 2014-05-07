@@ -1,7 +1,7 @@
 Spring Integration Java DSL
 ===============================
 
-The Spring Integration JavaConfig and DSL extension. Provides a set of convenient Builders and fluent API to configure Spring Integration message flows from Spring `@Configuration` classes.
+The Spring Integration JavaConfig and DSL extension provides a set of convenient Builders and a fluent API to configure Spring Integration message flows from Spring `@Configuration` classes.
 
 ## Example Configurations
 
@@ -31,8 +31,8 @@ public class MyConfiguration {
     }
 }
 ````
-As the result after `ApplicationContext` start up will be created Spring Integration endpoints and Message Channels as it is after XML parsing.
-Such configuration can be used to replace XML configuration or together with that.
+As the result after `ApplicationContext` start up Spring Integration endpoints and Message Channels will be created as is the case after XML parsing.
+Such configuration can be used to replace XML configuration or along side with it.
 
 ## Introduction
 
@@ -45,10 +45,10 @@ The [cafe](https://github.com/artembilan/si-java-dsl-cafe-demo) is a good exampl
 
 ## How it Works
 
-The DSL is  presented by the `IntegrationFlows` Factory for the `IntegrationFlowBuilder`, which, in turn,
-produces the `IntegrationFlow` component, which should be registered as a Spring bean (`@Bean`). The builder pattern is used to express arbitrarily complex structures as a hierarchy of methods that may except Lambdas as arguments.
+The DSL is  presented by the `IntegrationFlows` Factory for the `IntegrationFlowBuilder`. This 
+produces the `IntegrationFlow` component, which should be registered as a Spring bean (`@Bean`). The builder pattern is used to express arbitrarily complex structures as a hierarchy of methods that may accept Lambdas as arguments.
 
-The `IntegrationFlowBuilder` just collects integration components (`MessageChannel`s, `AbstractEndpoint`s etc.) in the `IntegrationFlow` bean for further parsing and registration concrete beans in the application context by `DslIntegrationConfigurationInitializer`. The last one is performed by `IntegrationConfigurationBeanFactoryPostProcessor`.
+The `IntegrationFlowBuilder` just collects integration components (`MessageChannel`s, `AbstractEndpoint`s etc.) in the `IntegrationFlow` bean for further parsing and registration of concrete beans in the application context by `DslIntegrationConfigurationInitializer`. The last step is performed by `IntegrationConfigurationBeanFactoryPostProcessor`.
 
 The Java DSL uses Spring Integration classes directly and bypasses any XML configuration and parsing.
 
@@ -56,9 +56,9 @@ However, the DSL offers more than syntactic sugar on top of XML. One of its most
 
 ## DSL Basics
 
-The core DSL package contains mentioned above `IntegrationFlowBuilder` API and a bunch of `IntegrationComponentSpec` implementations, which, in turn, are builders too and provide the fluent API to configure concrete endpoint.
+The core DSL package contains the `IntegrationFlowBuilder` API mentioned above and a bunch of `IntegrationComponentSpec` implementations which are builders too and provide the fluent API to configure concrete endpoints.
 
-The `IntegrationFlowBuilder` infrastructure provides common [EIP](http://www.eaipatterns.com)  for message based applications, such as channels, endpoints, pollers and channel interceptors.
+The `IntegrationFlowBuilder` infrastructure provides common [EIP](http://www.eaipatterns.com) for message based applications, such as channels, endpoints, pollers and channel interceptors.
 
 Endpoints are expressed as verbs in the DSL to improve readability. The following list includes the common DSL method names and the associated EIP endpoint:
 
@@ -81,7 +81,7 @@ public IntegrationFlow integerFlow() {
 ````
 Here we used the `IntegrationFlows` factory to define a `IntegrationFlow` using EIP-methods from `IntegrationFlowBuilder`.
 
-The `transform` method accepts Lambda as endpoint arguments to operate on the message payload.
+The `transform` method accepts a Lambda as an endpoint argument to operate on the message payload.
 The real argument of this method is `GenericTransformer<S, T>`, hence any out-of-the-box transformers
  (`ObjectToJsonTransformer`, `FileToStringTransformer` etc.) can be used here.
 
@@ -103,7 +103,7 @@ The above example composes a sequence of Filter->Transformer->Service Activator.
 ## Message Channels
 
 In addition to the `IntegrationFlowBuilder` with EIP-methods the Java DSL provides a fluent API to configure
-`MessageChannel`s. For this purpose the `MessageChannels` builder factory is presented. The `MessageChannel` builder implements `IntegrationComponentSpec`, which main method is `get()` and framework requires to invoke this method for bean definitions and any `IntegrationComponentSpec` bean are prohibited by the framework:
+`MessageChannel`s. For this purpose the `MessageChannels` builder factory is provided. The `MessageChannel` builder implements `IntegrationComponentSpec`, whose main method is `get()` and the framework requires to invoke this method for bean definitions and any `IntegrationComponentSpec` bean are prohibited by the framework:
 ````java
 @Bean
 public MessageChannel priorityChannel() {
@@ -112,7 +112,7 @@ public MessageChannel priorityChannel() {
                         .get();
 }
 ````
-The same `MessageChannels` builder factory can be used in the `channel()` EIP-method from `IntegrationFlowBuilder` to wire endpoints similar to `input-channel`/`output-channel` pair in the XML configuration. By default endpoints are wired via `DirectChannel` which bean name is based on pattern: `[IntegrationFlow.beanName]:channel#[channelNameIndex]`. This rule is applied for unnamed channels produced by inline `MessageChannels` builder factory usage, too. However all `MessageChannels` methods have `channelId`-aware variant to produce the named beans for `MessageChannel`s. The `MessageChannel` references can be used as well as `beanName`, as bean-method invocations. Here is a sample with possible variants of `channel()` EIP-method usage:
+The same `MessageChannels` builder factory can be used in the `channel()` EIP-method from `IntegrationFlowBuilder` to wire endpoints similar to an`input-channel`/`output-channel` pair in the XML configuration. By default endpoints are wired via `DirectChannel` where the bean name is based on the pattern: `[IntegrationFlow.beanName]:channel#[channelNameIndex]`. This rule is applied for unnamed channels produced by inline `MessageChannels` builder factory usage, too. However all `MessageChannels` methods have a `channelId`-aware variant to create the bean names for `MessageChannel`s. The `MessageChannel` references can be used as well as `beanName`, as bean-method invocations. Here is a sample with possible variants of `channel()` EIP-method usage:
 ````java
 @Bean
 public MessageChannel queueChannel() {
@@ -135,20 +135,20 @@ public IntegrationFlow channelFlow() {
     			.get();
 }
 ````
-* `from("input")` means: 'find and use the `MessageChannel` with "input" id, or create one';
+* `from("input")` means: 'find and use the `MessageChannel` with the "input" id, or create one';
 * `fixedSubscriberChannel()` produces an instance of `FixedSubscriberChannel` and registers it with name
   `channelFlow:channel#0`;
-* `channel("queueChannel")` works as the first one but, of course, use here an existing "queueChannel" bean;
+* `channel("queueChannel")` works the same way but, of course, uses an existing "queueChannel" bean;
 * `channel(publishSubscribe())` - the bean-method reference;
 * `channel(MessageChannels.executor("executorChannel", this.taskExecutor))` the `IntegrationFlowBuilder`
-  unwraps `IntegrationComponentSpec` to the `ExecutorChannel` and register it with "executorChannel" name;
-* `channel("output")` - register the `DirectChannel` bean with "output" name as soon as there is no beans with this name.
+  unwraps `IntegrationComponentSpec` to the `ExecutorChannel` and registers it as "executorChannel";
+* `channel("output")` - registers the `DirectChannel` bean with "output" name as long as there are no beans with this name.
 
-Note: the shown above `IntegrationFlow` definition is valid one and all of those channels are applied for endpoints with `BridgeHandler`s.
+Note: the `IntegrationFlow` definition shown above is valid and all of its channels are applied to  endpoints with `BridgeHandler`s.
 
 ## Pollers
 
-Similar fluent API is provided to configure `PollerMetadata` for `AbstractPollingEndpoint` implementations. The `Pollers` builder factory can be used to configure common bean definitions or from `IntegrationFlowBuilder` EIP-methods:
+A similar fluent API is provided to configure `PollerMetadata` for `AbstractPollingEndpoint` implementations. The `Pollers` builder factory can be used to configure common bean definitions or those created from `IntegrationFlowBuilder` EIP-methods:
 ````java
 @Bean(name = PollerMetadata.DEFAULT_POLLER)
 public PollerMetadata poller() {
@@ -157,8 +157,8 @@ public PollerMetadata poller() {
 ````
 ## DSL and Endpoint Configuration
 
-All `IntegrationFlowBuilder` EIP-methods have variant to apply the Lambda parameter to provide options
-for `AbstractEndpoint`s: `SmartLifecycle`, `PollerMetadata`, `request-handler-advice-chain` etc. Each of them has generic arguments, so it allows to simply configure an endpoint and even its `MessageHandler` in the context:
+All `IntegrationFlowBuilder` EIP-methods have a variant to apply the Lambda parameter to provide options
+for `AbstractEndpoint`s: `SmartLifecycle`, `PollerMetadata`, `request-handler-advice-chain` etc. Each of them has generic arguments, so it allows you to simply configure an endpoint and even its `MessageHandler` in the context:
 ````java
 @Bean
 public IntegrationFlow flow2() {
@@ -169,7 +169,7 @@ public IntegrationFlow flow2() {
 				.get();
 }
 ````
-In addition that `EndpointSpec` provide the `id()` method to allow to register endpoint bean with the concrete bean name, rather than under generated one.
+In addition the `EndpointSpec` provides the `id()` method to allow you to register an endpoint bean with a  given bean name, rather than a generated one.
 
 The next sections discuss selected endpoints which require further explanation.
 
@@ -183,9 +183,9 @@ Spring Integration natively provides specialized router types including:
 * RecipientListRouter
 * XPathRouter
 
-As many other DSL `IntegrationFlowBuilder` EIP-methods the `route()` can apply any out-of-the-box
-`AbstractMessageRouter` implementation, for convenience a `String` as a SpEL expression, or `ref`/`method` pair. In addition the `route()` can be configured with Lambda - the inline method invocation case, and with
-Lambda for `ComponentConfigurer<RouterSpec<MethodInvokingRouter>>` - the fluent API to provide
+As with many other DSL `IntegrationFlowBuilder` EIP-methods the `route()` method can apply any out-of-the-box
+`AbstractMessageRouter` implementation, or for convenience a `String` as a SpEL expression, or a `ref`/`method` pair. In addition `route()` can be configured with a Lambda - the inline method invocation case, and with a
+Lambda for `ComponentConfigurer<RouterSpec<MethodInvokingRouter>>`.  The fluent API also provides
 `AbstractMappingMessageRouter` options like `channelMapping(String key, String channelName)` pairs:
 ````java
 @Bean
@@ -199,7 +199,7 @@ public IntegrationFlow routeFlow() {
 			.get();
 }
 ````
-The `recipientListRoute()` can apply only `ComponentConfigurer<RecipientListRouterSpec>` or `RecipientListRouter` can be used directly from generic `route(AbstractMessageRouter router)` EIP-method:
+The `recipientListRoute()` method applies only `ComponentConfigurer<RecipientListRouterSpec>` or `RecipientListRouter` and can be used directly from the generic `route(AbstractMessageRouter router)` EIP-method:
 ````java
 @Bean
 public IntegrationFlow recipientListFlow() {
@@ -214,7 +214,7 @@ public IntegrationFlow recipientListFlow() {
 			.get();
 }
 ````
-The `route()` must be the last EIP-method in the message flow definition, since `AbstractMessageRouter` doesn't extend `AbstractReplyProducingMessageHandler` and doesn't have an `output-channel` property.
+The `route()` method must be the last EIP-method in the message flow definition, since `AbstractMessageRouter` doesn't extend `AbstractReplyProducingMessageHandler` and doesn't have an `output-channel` property.
 
 ### Splitters
 
@@ -233,7 +233,7 @@ public IntegrationFlow splitFlow() {
 }
 ````
 This creates a splitter that splits a message containing a comma delimited String.
-Note: the `getT2()` method comes from `Tuple` `Collection` which is the result of `EndpointSpec.get()` and represent the pair of `ConsumerEndpointFactoryBean` and `DefaultMessageSplitter` for sample above.
+Note: the `getT2()` method comes from `Tuple` `Collection` which is the result of `EndpointSpec.get()` and represents a pair of `ConsumerEndpointFactoryBean` and `DefaultMessageSplitter` for the example above.
 
 ### Aggregators and Resequencers
 
@@ -249,10 +249,10 @@ public IntegrationFlow splitAggregateFlow() {
 			.get();
 }
 ````
-The above is a canonical sample of splitter/aggregator pattern.
-The `split()` splits the list into individual messages and send them to the `ExecutorChannel`.
-The `resequence()` reorder messages by sequence details from message headers.
-The `aggregate()` just collect those messages to the result list.
+The above is a canonical example of splitter/aggregator pattern.
+The `split()` method splits the list into individual messages and sends them to the `ExecutorChannel`.
+The `resequence()` method reorders messages by sequence details from message headers.
+The `aggregate()` method just collects those messages to the result list.
 
 However, you may change the default behavior by specifying a release strategy and correlation strategy, among other things. Consider the following:
 ````java
@@ -261,15 +261,15 @@ However, you may change the default behavior by specifying a release strategy an
 									.releaseStrategy(g -> g.size() > 10)
 									.messageStore(messageStore()))
 ````
-The similar Lambda configuration are presented for the `resequence()` EIP-method.
+The similar Lambda configurations are provided for the `resequence()` EIP-method.
 
 ## Working With Message Flows
 
-As we have seen `IntegrationFlowBuilder` provides a top level API to produce Integration components wired to message flows. This is convenient if your integration may be accomplished with a single flow (which is often the case).Alternately `IntegrationFlow`s can be joined via `MessageChannel`s.
+As we have seen, `IntegrationFlowBuilder` provides a top level API to produce Integration components wired to message flows. This is convenient if your integration may be accomplished with a single flow (which is often the case).Alternately `IntegrationFlow`s can be joined via `MessageChannel`s.
 
 By default, the *MessageFlow* behaves as a *Chain* in Spring Integration parlance. That is, the endpoints are automatically wired implicitly via `DirectChannel`s. The message flow is not actually constructed as a chain, affording much more flexibility. For example, you may send a message to any component within the flow, if you know its input channel name, i.e., explicitly define it. You may also reference externally defined channels within a flow to allow the use of channel adapters to enable remote transport protocols, file I/O, and the like, instead of direct channels. As such, the DSL does not support the Spring Integration *chain* element since it doesn't add much value.
 
-Since Spring Integration Java DSL produces the same bean definition model as any other configuration options and based on existing Spring Framework `@Configuration` infrastructure it can be used together with Integration XML definition and wired with Spring Integration Messaging Annotations configuration.
+Since the Spring Integration Java DSL produces the same bean definition model as any other configuration options and is based on the existing Spring Framework `@Configuration` infrastructure it can be used together with Integration XML definitions and wired with Spring Integration Messaging Annotations configuration.
 
 ## Using Protocol Adapters
 
@@ -278,7 +278,7 @@ Spring Integration programming model, but we haven't done any real integration y
 This requires access to remote resources via http, jms, amqp, tcp, jdbc, ftp, smtp, and the like, or access to the local file system. Spring Integration supports all of these and more. Ideally,
 the DSL should offer first class support for all of these but it is a daunting task to implement all of these and keep up as new adapters are added to Spring Integration. So the expectation is that the DSL will continually be catching up with Spring Integration.
 
-To use protocol specific adapters you should configure their endpoints and message handler as generics beans and wire them to the `IntegrationFlow`:
+To use protocol specific adapters you should configure their endpoints and message handler as generic  beans and wire them to the `IntegrationFlow`:
 
 ````java
 @Bean
@@ -359,5 +359,3 @@ For more information, please also don't forget to visit the [Spring Integration]
 [Spring Integration Dsl Scala]: https://github.com/spring-projects/spring-integration-dsl-scala
 [Spring Integration Pattern Catalog]: https://github.com/spring-projects/spring-integration-pattern-catalog
 [Stack Overflow]: http://stackoverflow.com/faq
-
-
