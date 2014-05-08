@@ -22,7 +22,8 @@ public class MyConfiguration {
     }
     @Bean
     public IntegrationFlow myFlow() {
-        return IntegrationFlows.from(this.integerMessageSource(), c -> c.poller(Pollers.fixedRate(100)))
+        return IntegrationFlows.from(this.integerMessageSource(), c -> 
+                                                   c.poller(Pollers.fixedRate(100)))
                     .channel(this.inputChannel())
                     .filter((Integer p) -> p > 0)
                     .transform(Object::toString)
@@ -103,7 +104,7 @@ The above example composes a sequence of Filter->Transformer->Service Activator.
 ## Message Channels
 
 In addition to the `IntegrationFlowBuilder` with EIP-methods the Java DSL provides a fluent API to configure
-`MessageChannel`s. For this purpose the `MessageChannels` builder factory is provided. The `MessageChannel` builder implements `IntegrationComponentSpec`, whose main method is `get()` and the framework requires to invoke this method for bean definitions and any `IntegrationComponentSpec` bean are prohibited by the framework:
+`MessageChannel`s. For this purpose the `MessageChannels` builder factory is provided:
 ````java
 @Bean
 public MessageChannel priorityChannel() {
@@ -132,7 +133,7 @@ public IntegrationFlow channelFlow() {
 	            .channel(publishSubscribe())
 	            .channel(MessageChannels.executor("executorChannel", this.taskExecutor))
 	            .channel("output")
-    			.get();
+    		    .get();
 }
 ````
 * `from("input")` means: 'find and use the `MessageChannel` with the "input" id, or create one';
@@ -193,22 +194,22 @@ public IntegrationFlow routeFlow() {
 	return IntegrationFlows.from("routerInput")
 			.<Integer, Boolean>route(p -> p % 2 == 0,
 					m -> m.suffix("Channel")
-							.channelMapping("true", "even")
-							.channelMapping("false", "odd")
+					      .channelMapping("true", "even")
+					      .channelMapping("false", "odd")
 			)
 			.get();
 }
 ````
-The `recipientListRoute()` method applies only `ComponentConfigurer<RecipientListRouterSpec>` or `RecipientListRouter` and can be used directly from the generic `route(AbstractMessageRouter router)` EIP-method:
+The `recipientListRoute()` method applies only `ComponentConfigurer<RecipientListRouterSpec>`. The `RecipientListRouter` can be used directly from the generic `route(AbstractMessageRouter router)` EIP-method:
 ````java
 @Bean
 public IntegrationFlow recipientListFlow() {
 	return IntegrationFlows.from("recipientListInput")
 			.<String, String>transform(p -> p.replaceFirst("Payload", ""))
-			.recipientListRoute(r ->
-				r.defaultOutputChannel(defaultOutputChannel())
-					.recipient("foo-channel", "'foo' == payload")
-              				.recipient("bar-channel", m -> m.getHeaders().containsKey("recipient") 
+                        .recipientListRoute(r ->
+                                r.defaultOutputChannel(defaultOutputChannel())
+                                 .recipient("foo-channel", "'foo' == payload")
+                                 .recipient("bar-channel", m -> m.getHeaders().containsKey("recipient") 
                                                            && (boolean) m.getHeaders().get("recipient"))
 			)
 			.get();
@@ -257,9 +258,9 @@ The `aggregate()` method just collects those messages to the result list.
 However, you may change the default behavior by specifying a release strategy and correlation strategy, among other things. Consider the following:
 ````java
 .aggregate((AggregatorSpec a) ->
-							a.correlationStrategy(m -> m.getHeaders().get("myCorrelationKey"))
-									.releaseStrategy(g -> g.size() > 10)
-									.messageStore(messageStore()))
+						a.correlationStrategy(m -> m.getHeaders().get("myCorrelationKey"))
+						 .releaseStrategy(g -> g.size() > 10)
+						 .messageStore(messageStore()))
 ````
 The similar Lambda configurations are provided for the `resequence()` EIP-method.
 
@@ -278,7 +279,7 @@ Spring Integration programming model, but we haven't done any real integration y
 This requires access to remote resources via http, jms, amqp, tcp, jdbc, ftp, smtp, and the like, or access to the local file system. Spring Integration supports all of these and more. Ideally,
 the DSL should offer first class support for all of these but it is a daunting task to implement all of these and keep up as new adapters are added to Spring Integration. So the expectation is that the DSL will continually be catching up with Spring Integration.
 
-To use protocol specific adapters you should configure their endpoints and message handler as generic  beans and wire them to the `IntegrationFlow`:
+To use protocol specific adapters you should configure their endpoints and message handlers as generic  beans and wire them to the `IntegrationFlow`:
 
 ````java
 @Bean
