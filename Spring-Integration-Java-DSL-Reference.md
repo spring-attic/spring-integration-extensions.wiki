@@ -172,6 +172,26 @@ public IntegrationFlow flow2() {
 ````
 In addition the `EndpointSpec` provides the `id()` method to allow you to register an endpoint bean with a  given bean name, rather than a generated one.
 
+## Inbound Channel Adapters
+
+Typically message flows start from some Inbound Channel Adapter (e.g. `<int-jdbc:inbound-channel-adapter>`). The adapter is configured with `<poller>` and it asks a `MessageSource<?>` for messages periodically. Java DSL allows to start `IntegrationFlow` from `MessageSource<?>`, too. For this purpose `IntegrationFlows` builder factory provides overloaded `from(MessageSource<?> messageSource)` method. The `MessageSource<?>` should be configured as a bean and provided as argounet for that method. The second parameter of `from()` is a `EndpointConfigurer<SourcePollingChannelAdapterSpec>` Lambda and allows to provide options for `SourcePollingChannelAdapter`, e.g. `PollerMetadata` or `SmartLifecycle`:
+
+````java
+@Bean
+public MessageSource<Object> jdbcMessageSource() {
+   return new JdbcPollingChannelAdapter(this.dataSource, "SELECT * FROM foo");
+}
+
+@Bean
+public IntegrationFlow pollingFlow() {
+	return IntegrationFlows.from(jdbcMessageSource(), 
+                c -> c.poller(Pollers.fixedRate(100).maxMessagesPerPoll(1)))
+			.transform(new ObjectToJsonTransformer())
+			.channel("furtherProcessChannel")
+			.get();
+}
+````
+
 The next sections discuss selected endpoints which require further explanation.
 
 ### Message Routers
