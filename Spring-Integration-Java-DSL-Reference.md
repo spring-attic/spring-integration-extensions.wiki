@@ -455,8 +455,7 @@ public IntegrationFlow flow() {
 
 ## Support
 
-Check out the [Spring Integration forums][] and the [spring-integration][spring-integration tag] tag
-on [Stack Overflow][]. [Commercial support][] is available, too.
+Check out the [spring-integration][spring-integration tag] tag on [Stack Overflow][]. [Commercial support][] is available, too.
 
 ## Related GitHub projects
 
@@ -471,7 +470,6 @@ For more information, please also don't forget to visit the [Spring Integration]
 
 [Spring Integration]: https://github.com/spring-projects/spring-integration
 [Commercial support]: http://springsource.com/support/springsupport
-[Spring Integration forums]: http://forum.spring.io/forum/spring-projects/integration
 [spring-integration tag]: http://stackoverflow.com/questions/tagged/spring-integration
 [Spring Integration Samples]: https://github.com/spring-projects/spring-integration-samples
 [Spring Integration Templates]: https://github.com/spring-projects/spring-integration-templates/tree/master/si-sts-templates
