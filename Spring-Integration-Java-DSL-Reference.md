@@ -138,7 +138,7 @@ public IntegrationFlow channelFlow() {
 ````
 * `from("input")` means: 'find and use the `MessageChannel` with the "input" id, or create one';
 * `fixedSubscriberChannel()` produces an instance of `FixedSubscriberChannel` and registers it with name
-  `channelFlow:channel#0`;
+  `channelFlow.channel#0`;
 * `channel("queueChannel")` works the same way but, of course, uses an existing "queueChannel" bean;
 * `channel(publishSubscribe())` - the bean-method reference;
 * `channel(MessageChannels.executor("executorChannel", this.taskExecutor))` the `IntegrationFlowBuilder`
@@ -359,7 +359,7 @@ Spring Integration programming model, but we haven't done any real integration y
 This requires access to remote resources via http, jms, amqp, tcp, jdbc, ftp, smtp, and the like, or access to the local file system. Spring Integration supports all of these and more. Ideally,
 the DSL should offer first class support for all of these but it is a daunting task to implement all of these and keep up as new adapters are added to Spring Integration. So the expectation is that the DSL will continually be catching up with Spring Integration.
 
-Anyway we are providing the hi-level API to define protocol-specific seamlessly. This is achieved with `Factory` and `Builder` patterns and, of course, with Lambdas. The factory classes can be considered "Namespace Factories", because they play the same role as XML namespace for components from the concrete protocol-specific Spring Integration modules. Currently, Spring Integration Java DSL supports only `Amqp` and `Jms` namespace factories:
+Anyway we are providing the hi-level API to define protocol-specific seamlessly. This is achieved with `Factory` and `Builder` patterns and, of course, with Lambdas. The factory classes can be considered "Namespace Factories", because they play the same role as XML namespace for components from the concrete protocol-specific Spring Integration modules. Currently, Spring Integration Java DSL supports now `Amqp`, `Jms`, `File`, `(S)Ftp` namespace factories:
 ````java
 @Bean
 public IntegrationFlow amqpFlow() {
@@ -399,12 +399,29 @@ public IntegrationFlow jmsOutboundGatewayFlow() {
                         .requestDestination("jmsPipelineTest"))
             .get();
 }
+
+@Autowired
+private DefaultFtpSessionFactory ftpSessionFactory;
+
+@Bean
+public IntegrationFlow ftpInboundFlow() {
+     return IntegrationFlows
+               .from(Ftp.inboundAdapter(this.ftpSessionFactory)
+                        .preserveTimestamp(true)
+                        .remoteDirectory("ftpSource")
+                        .regexFilter(".*\\.txt$")
+                        .localFilenameGeneratorExpression("#this.toUpperCase() + '.a'")
+                        .localDirectory(new File("tmp")),
+                      e -> e.id("ftpInboundAdapter"))
+               .channel(MessageChannels.queue("ftpInboundResultChannel"))
+               .get();
+}
 ````
 We show here the usage of namespace factories as inline adapters declarations, however they can be used from `@Bean` definitions to make the `IntegrationFlow` method-chain more readable.
 
 We are soliciting community feedback on these namespace factories before we spend effort on others; we'd also appreciate some prioritization for which adapters/gateways we should support next.
 
-Be sure to have concrete `spring-integration-[PROTOCOL].jar` and its required dependencies on the classpath, because the `spring-integration-java-dsl` declares them as optional to avoid unnecessary end-application overhead.
+Be sure to have concrete `spring-integration-[PROTOCOL].jar` and its required dependencies on the classpath, because the `spring-integration-java-dsl` declares them as `optional` to avoid unnecessary end-application overhead.
 
 All other protocol specific adapters you should configure as generic beans and wire them to the `IntegrationFlow`:
 
