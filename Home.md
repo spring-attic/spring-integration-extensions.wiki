@@ -2,6 +2,7 @@ Welcome to the *Spring Integration Extensions* wiki!
 
 * [[Contributor-Guidelines]]
 * [[How-to-Create-New-Components]]
+* [[Spring Integration Java DSL Reference]]
 
 ## Externally Hosted Adapters
 
