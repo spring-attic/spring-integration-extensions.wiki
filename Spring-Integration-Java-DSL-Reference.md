@@ -395,7 +395,7 @@ Spring Integration programming model, but we haven't done any real integration y
 This requires access to remote resources via http, jms, amqp, tcp, jdbc, ftp, smtp, and the like, or access to the local file system. Spring Integration supports all of these and more. Ideally,
 the DSL should offer first class support for all of these but it is a daunting task to implement all of these and keep up as new adapters are added to Spring Integration. So the expectation is that the DSL will continually be catching up with Spring Integration.
 
-Anyway we are providing the hi-level API to define protocol-specific seamlessly. This is achieved with `Factory` and `Builder` patterns and, of course, with Lambdas. The factory classes can be considered "Namespace Factories", because they play the same role as XML namespace for components from the concrete protocol-specific Spring Integration modules. Currently, Spring Integration Java DSL supports now `Amqp`, `Jms`, `File`, `(S)Ftp` namespace factories:
+Anyway we are providing the hi-level API to define protocol-specific seamlessly. This is achieved with `Factory` and `Builder` patterns and, of course, with Lambdas. The factory classes can be considered "Namespace Factories", because they play the same role as XML namespace for components from the concrete protocol-specific Spring Integration modules. Currently, Spring Integration Java DSL supports now `Amqp`, `Jms`, `File`, `(S)Ftp`, and `Mail` namespace factories:
 ````java
 @Bean
 public IntegrationFlow amqpFlow() {
@@ -451,6 +451,41 @@ public IntegrationFlow ftpInboundFlow() {
                       e -> e.id("ftpInboundAdapter"))
                .channel(MessageChannels.queue("ftpInboundResultChannel"))
                .get();
+}
+
+@Bean
+public IntegrationFlow sendMailFlow() {
+    return IntegrationFlows.from("sendMailChannel")
+            .handle(Mail.outboundAdapter("localhost")
+                            .port(smtpPort)
+                            .credentials("user", "pw")
+                            .protocol("smtp")
+                            .javaMailProperties(p -> p.put("mail.debug", "true")),
+                    e -> e.id("sendMailEndpoint"))
+            .get();
+}
+
+@Bean
+public IntegrationFlow pop3MailFlow() {
+    return IntegrationFlows
+            .from(Mail.pop3InboundAdapter("localhost", pop3Port, "user", "pw")
+                            .javaMailProperties(p -> p.put("mail.debug", "true")),
+                    e -> e.autoStartup(true)
+                            .poller(Pollers.fixedDelay(60000)))
+            .channel(MessageChannels.queue("pop3Channel"))
+            .get();
+}
+
+@Bean
+public IntegrationFlow imapMailFlow() {
+    return IntegrationFlows
+            .from(Mail.imapInboundAdapter("imap://user:pw@localhost:" + imapPort + "/INBOX")
+                            .searchTermStrategy((f,l) -> new FromTerm(fromAddress()))
+                            .javaMailProperties(p -> p.put("mail.debug", "true")),
+                    e -> e.autoStartup(true)
+                            .poller(Pollers.fixedDelay(60000)))
+            .channel(MessageChannels.queue("imapChannel"))
+            .get();
 }
 ````
 We show here the usage of namespace factories as inline adapters declarations, however they can be used from `@Bean` definitions to make the `IntegrationFlow` method-chain more readable.
