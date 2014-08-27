@@ -493,10 +493,11 @@ public IntegrationFlow imapIdleFlow() {
     return IntegrationFlows
             .from(Mail.imapIdleAdapter("imap://user:pw@localhost:" + imapIdlePort + "/INBOX")
                     .searchTermStrategy((f, l) -> fromAndNotSeenTerm())
-                    .javaMailProperties(p -> p.put("mail.debug", "true")
+                    .javaMailProperties(p -> p
+                            .put("mail.debug", "true")
                             .put("mail.imap.connectionpoolsize", "5"))
                     .shouldReconnectAutomatically(true))
-            .enrichHeaders(s -> s.headerExpressions(c -> c
+            .enrichHeaders(s -> s.headerExpressions(h -> h
                             .put(MailHeaders.SUBJECT, "payload.subject")
                             .put(MailHeaders.FROM, "payload.from[0].toString()")))
             .channel(MessageChannels.queue("imapIdleChannel"))
