@@ -502,6 +502,16 @@ public IntegrationFlow imapIdleFlow() {
             .channel(MessageChannels.queue("imapIdleChannel"))
             .get();
 }
+
+private SearchTerm fromAndNotSeenTerm() {
+    try {
+        FromTerm fromTerm = new FromTerm(new InternetAddress("bar@baz"));
+        return new AndTerm(fromTerm, new FlagTerm(new Flags(Flags.Flag.SEEN), false));
+    }
+    catch (AddressException e) {
+        throw new RuntimeException(e);
+    }
+}
 ````
 We show here the usage of namespace factories as inline adapters declarations, however they can be used from `@Bean` definitions to make the `IntegrationFlow` method-chain more readable.
 
