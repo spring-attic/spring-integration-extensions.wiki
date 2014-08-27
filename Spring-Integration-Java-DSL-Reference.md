@@ -487,6 +487,21 @@ public IntegrationFlow imapMailFlow() {
             .channel(MessageChannels.queue("imapChannel"))
             .get();
 }
+
+@Bean
+public IntegrationFlow imapIdleFlow() {
+    return IntegrationFlows
+            .from(Mail.imapIdleAdapter("imap://user:pw@localhost:" + imapIdlePort + "/INBOX")
+                    .searchTermStrategy((f, l) -> fromAndNotSeenTerm())
+                    .javaMailProperties(p -> p.put("mail.debug", "true")
+                            .put("mail.imap.connectionpoolsize", "5"))
+                    .shouldReconnectAutomatically(true))
+            .enrichHeaders(s -> s.headerExpressions(c -> c
+                            .put(MailHeaders.SUBJECT, "payload.subject")
+                            .put(MailHeaders.FROM, "payload.from[0].toString()")))
+            .channel(MessageChannels.queue("imapIdleChannel"))
+            .get();
+}
 ````
 We show here the usage of namespace factories as inline adapters declarations, however they can be used from `@Bean` definitions to make the `IntegrationFlow` method-chain more readable.
 
