@@ -66,6 +66,8 @@ and Spring Integration as well. Another useful tool to simplify configuration is
 
 The [cafe](https://github.com/spring-projects/spring-integration-samples/tree/master/dsl/cafe-dsl) is a good example of using the DSL.
 
+In this Reference we provide an overview of crucial principles and components. More info you can get from project's [source code](https://github.com/spring-projects/spring-integration-extensions/tree/master/spring-integration-java-dsl).
+
 <a name="works"/>
 ## How it Works
 
@@ -287,13 +289,13 @@ public IntegrationFlow routeFlow() {
 			.get();
 }
 ````
-The `recipientListRoute()` method applies only `ComponentConfigurer<RecipientListRouterSpec>`. The `RecipientListRouter` can be used directly from the generic `route(AbstractMessageRouter router)` EIP-method:
+The `routeToRecipients()` method applies only `ComponentConfigurer<RecipientListRouterSpec>`. The `RecipientListRouter` can be used directly from the generic `route(AbstractMessageRouter router)` EIP-method:
 ````java
 @Bean
 public IntegrationFlow recipientListFlow() {
 	return IntegrationFlows.from("recipientListInput")
 			.<String, String>transform(p -> p.replaceFirst("Payload", ""))
-                        .recipientListRoute(r ->
+                        .routeToRecipients(r ->
                                 r.defaultOutputChannel(defaultOutputChannel())
                                  .recipient("foo-channel", "'foo' == payload")
                                  .recipient("bar-channel", m -> m.getHeaders().containsKey("recipient") 
@@ -302,7 +304,6 @@ public IntegrationFlow recipientListFlow() {
 			.get();
 }
 ````
-The `route()` method must be the last EIP-method in the message flow definition, since `AbstractMessageRouter` doesn't extend `AbstractReplyProducingMessageHandler` and doesn't have an `output-channel` property.
 
 <a name="splitters"/>
 ## Splitters
