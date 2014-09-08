@@ -395,7 +395,7 @@ Another alternative to define *direct* `IntegrationFlow`s is based on a fact tha
 public IntegrationFlow lambdaFlow() {
 	return f -> f.filter("World"::equals)
                      .transform("Hello "::concat)
-    		     .handle(System.out::println);
+                     .handle(System.out::println);
 }
 ````
 The result of this definition is the same bunch of Integration components wired with implicit direct channel.
