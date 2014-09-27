@@ -289,7 +289,16 @@ public IntegrationFlow routeFlow() {
 			.get();
 }
 ````
-The `routeToRecipients()` method applies only `ComponentConfigurer<RecipientListRouterSpec>`. The `RecipientListRouter` can be used directly from the generic `route(AbstractMessageRouter router)` EIP-method:
+A simple expression-based router:
+````java
+@Bean
+public IntegrationFlow routeFlow() {
+	return IntegrationFlows.from("routerInput")
+			.route("headers['destChannel']")
+			.get();
+}
+````
+The `routeToRecipients()` method takes a `ComponentConfigurer<RecipientListRouterSpec>`:
 ````java
 @Bean
 public IntegrationFlow recipientListFlow() {
