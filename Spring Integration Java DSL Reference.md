@@ -17,6 +17,8 @@ Spring Integration Java DSL
 - [Aggregators and Resequencers](#aggregators)
 - [Service Activators (.handle)](#serviceActivators)
 - [Working with Message Flows](#flows)
+- [FunctionExpression](#functionExpression)
+- [Sub Flows](#subflows)
 - [Using Protocol Adapters](#adapters)
 - [Maven](#maven)
 - [Support](#support)
@@ -242,7 +244,7 @@ It avoids inconvenient coding using setters and makes the flow definition more s
 <a name="inboundAdapters"/>
 ## Inbound Channel Adapters
 
-Typically message flows start from some Inbound Channel Adapter (e.g. `<int-jdbc:inbound-channel-adapter>`). The adapter is configured with `<poller>` and it asks a `MessageSource<?>` for messages periodically. Java DSL allows to start `IntegrationFlow` from `MessageSource<?>`, too. For this purpose `IntegrationFlows` builder factory provides overloaded `from(MessageSource<?> messageSource)` method. The `MessageSource<?>` should be configured as a bean and provided as argounet for that method. The second parameter of `from()` is a `EndpointConfigurer<SourcePollingChannelAdapterSpec>` Lambda and allows to provide options for `SourcePollingChannelAdapter`, e.g. `PollerMetadata` or `SmartLifecycle`:
+Typically message flows start from some Inbound Channel Adapter (e.g. `<int-jdbc:inbound-channel-adapter>`). The adapter is configured with `<poller>` and it asks a `MessageSource<?>` for messages periodically. Java DSL allows to start `IntegrationFlow` from `MessageSource<?>`, too. For this purpose `IntegrationFlows` builder factory provides overloaded `from(MessageSource<?> messageSource)` method. The `MessageSource<?>` should be configured as a bean and provided as argounet for that method. The second parameter of `from()` is a `Consumer<SourcePollingChannelAdapterSpec>` Lambda and allows to provide options for `SourcePollingChannelAdapter`, e.g. `PollerMetadata` or `SmartLifecycle`:
 
 ````java
 @Bean
@@ -275,7 +277,7 @@ Spring Integration natively provides specialized router types including:
 
 As with many other DSL `IntegrationFlowBuilder` EIP-methods the `route()` method can apply any out-of-the-box
 `AbstractMessageRouter` implementation, or for convenience a `String` as a SpEL expression, or a `ref`/`method` pair. In addition `route()` can be configured with a Lambda - the inline method invocation case, and with a
-Lambda for `ComponentConfigurer<RouterSpec<MethodInvokingRouter>>`.  The fluent API also provides
+Lambda for `Consumer<RouterSpec<MethodInvokingRouter>>`.  The fluent API also provides
 `AbstractMappingMessageRouter` options like `channelMapping(String key, String channelName)` pairs:
 ````java
 @Bean
@@ -298,7 +300,7 @@ public IntegrationFlow routeFlow() {
 			.get();
 }
 ````
-The `routeToRecipients()` method takes a `ComponentConfigurer<RecipientListRouterSpec>`:
+The `routeToRecipients()` method takes a `Consumer<RecipientListRouterSpec>`:
 ````java
 @Bean
 public IntegrationFlow recipientListFlow() {
@@ -409,6 +411,59 @@ public IntegrationFlow lambdaFlow() {
 ````
 The result of this definition is the same bunch of Integration components wired with implicit direct channel.
 Only limitation is here, that this flow is started with named direct channel - `lambdaFlow.input`. And Lambda flow can't start from `MessageSource` or `MessageProducer`.
+
+<a name="functionExpression"/>
+## FunctionExpression
+
+The `FunctionExpression` (an implementation of SpEL `Expression`) has been introduced to get a gain of Java and Lambda usage for the method and its `generics` context. The `Function<T, R>` option is provided for the DSL components alongside with `expression` option, when there is the implicit `Strategy` variant from Core Spring Integration. The usage may look like:
+````java
+.enrich(e -> e.requestChannel("enrichChannel")
+            .requestPayload(Message::getPayload)
+            .propertyFunction("date", m -> new Date()))
+````
+The `FunctionExpression` also supports runtime type conversion as it is done in the standard `SpelExpression`.
+
+<a name="subflows"/>
+## Sub Flows support
+
+Some of `if...else` and `publish-subscribe` components provide the support to specify their logic or mapping using `Sub Flows`. The simplest sample is `.publishSubscribeChannel()`:
+````java
+@Bean
+public IntegrationFlow subscribersFlow() {
+    return flow -> flow
+            .publishSubscribeChannel(Executors.newCachedThreadPool(), s -> s
+                    .subscribe(f -> f
+                            .<Integer>handle((p, h) -> p / 2)
+                            .channel(c -> c.queue("subscriber1Results")))
+                    .subscribe(f -> f
+                            .<Integer>handle((p, h) -> p * 2)
+                            .channel(c -> c.queue("subscriber2Results"))))
+            .<Integer>handle((p, h) -> p * 3)
+            .channel(c -> c.queue("subscriber3Results"));
+}
+````
+Of course the same result we can achieve with separate `IntegrationFlow` `@Bean` definitions, but we hope you'll find the subflow style of logic composition useful.
+
+Similar `publish-subscribe` subflow composition provides `.routeToRecipients()`.
+
+Another sample is `.discardFlow()` on the `.filter()` instead of `.discardChannel()`.
+
+The `.route()` deserves special attention. As a sample:
+````java
+@Bean
+public IntegrationFlow routeFlow() {
+    return f -> f
+            .<Integer, Boolean>route(p -> p % 2 == 0,
+                    m -> m.channelMapping("true", "evenChannel")
+                            .subFlowMapping("false", sf ->
+                                    sf.<Integer>handle((p, h) -> p * 3)))
+            .transform(Object::toString)
+            .channel(c -> c.queue("oddChannel"));
+}
+````
+The `.channelMapping()` continues to work as in regular `Router` mapping, but the `.subFlowMapping()` tied that subflow with main flow. In other words, any router's subflow returns to the main flow after `.route()`.
+
+Of course, subflows can be nested with any depth, but we don't recommend to do that because, in fact, even in the router case, adding complex subflows within a flow would quickly begin to look like a plate of spaghetti and difficult for a human to parse.
 
 <a name="adapters"/>
 ## Using Protocol Adapters
