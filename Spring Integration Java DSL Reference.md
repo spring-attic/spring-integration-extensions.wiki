@@ -641,7 +641,7 @@ public IntegrationFlow flow() {
 ````xml
 <dependency>
     <groupId>org.springframework.integration</groupId>
-    <artifactId>spring-integration-dsl</artifactId>
+    <artifactId>spring-integration-java-dsl</artifactId>
     <version>1.0.0.BUILD-SNAPSHOT</version>
 </dependency>
 ````
