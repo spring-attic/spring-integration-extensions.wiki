@@ -1,6 +1,6 @@
 Welcome to the *Spring Integration Extensions* wiki!
 
-* [[Contributor-Guidelines]]
+* [Contributor-Guidelines](https://github.com/spring-projects/spring-integration/blob/main/CONTRIBUTING.adoc)
 * [[How-to-Create-New-Components]]
 
 ## Externally Hosted Adapters
